@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel AADESU</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="../assets/img/logos/aadesu-escudo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,600;1,800;1,900&family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="../assets/css/aadesu.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+  <!-- ENTRADA -->
+  <section class="entrada" id="entrada" hidden>
+    <form class="tarjeta-entrada" id="form-entrada" novalidate>
+      <img src="../assets/img/logos/aadesu-logo-blanco.png" alt="AADESU" width="180" height="70">
+      <div><span class="rotulo rojo">Acceso del personal</span><h1 style="font-size:44px;margin-top:6px">Panel de control</h1></div>
+      <div class="aviso" id="aviso-demo" hidden><b>Modo demostración.</b> Supabase aún no está configurado: puedes entrar con cualquier correo y elegir un rol para probar. Los cambios se guardan solo en este navegador.</div>
+      <div class="campo"><label for="e-correo">Correo</label><input id="e-correo" type="email" autocomplete="username" required></div>
+      <div class="campo"><label for="e-clave">Contraseña</label><input id="e-clave" type="password" autocomplete="current-password" required></div>
+      <div class="campo" id="campo-rol" hidden><label for="e-rol">Entrar como (demostración)</label>
+        <select id="e-rol"><option value="admin">Administración central</option><option value="editor">Editor</option><option value="cronometrista">Cronometrista</option></select></div>
+      <p class="error" id="e-error" role="alert"></p>
+      <button class="btn" type="submit">Entrar <span class="flecha">→</span></button>
+      <a class="texto-gris" href="../index.html" style="font-size:14px">← Volver al sitio</a>
+    </form>
+  </section>
+
+  <!-- PANEL -->
+  <div class="panel" id="panel" hidden>
+    <aside class="lateral" id="lateral">
+      <a href="../index.html" class="marca-panel"><img src="../assets/img/logos/aadesu-logo-blanco.png" alt="AADESU" width="120" height="46"></a>
+      <nav id="menu-panel" aria-label="Panel"></nav>
+    </aside>
+    <div class="area">
+      <header class="barra">
+        <button class="btn chico contorno" id="abrir-menu" type="button" aria-controls="lateral" aria-expanded="false">Menú</button>
+        <div class="quien"><span id="quien-nombre"></span><span class="chip lleno" id="quien-rol"></span><span class="chip amarillo" id="chip-demo" hidden>Demostración</span></div>
+        <a class="btn chico contorno" href="../index.html" target="_blank" rel="noopener">Ver sitio</a>
+        <button class="btn chico" id="salir" type="button">Salir</button>
+      </header>
+      <main class="vista" id="vista" tabindex="-1"></main>
+    </div>
+  </div>
+  <div class="aviso-flotante" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/datos-semilla.js"></script>
+<script src="../assets/js/datos.js"></script>
+<script src="../assets/js/admin.js"></script>
+</body>
+</html>
