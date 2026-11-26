@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Piloto · AADESU</title>
+<meta name="description" content="Ficha del piloto: biografía, categorías, navegante, auto, historial por año, tiempos y fotos.">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="assets/img/logos/aadesu-escudo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,600;1,800;1,900&family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="assets/css/aadesu.css">
+</head>
+<body data-pagina="pilotos">
+<div id="sitio-cabecera"></div>
+<main id="contenido">
+  <div class="envoltura" style="padding-top:32px"><a class="rotulo" href="pilotos.html" style="text-decoration:none">← Todos los pilotos</a></div>
+  <div class="envoltura"><div class="ficha-heroe" id="cabeza"><h1>Cargando…</h1></div></div>
+
+  <section class="seccion carbono" style="padding-top:56px">
+    <div class="envoltura">
+      <div class="pestanas" role="tablist" aria-label="Secciones de la ficha">
+        <button class="pestana" role="tab" type="button" aria-selected="true" data-t="historial">Historial</button>
+        <button class="pestana" role="tab" type="button" data-t="tiempos">Tiempos</button>
+        <button class="pestana" role="tab" type="button" data-t="galeria">Fotos</button>
+        <button class="pestana" role="tab" type="button" data-t="fuentes">Fuentes</button>
+      </div>
+      <div data-panel="historial"><ol class="historial" id="historial"></ol></div>
+      <div data-panel="tiempos" hidden id="tiempos"></div>
+      <div data-panel="galeria" hidden><div class="mosaico" id="galeria"></div></div>
+      <div data-panel="fuentes" hidden><ul id="fuentes" style="display:grid;gap:8px;padding-left:18px"></ul></div>
+    </div>
+  </section>
+
+  <section class="seccion" id="sec-familia" hidden>
+    <div class="envoltura">
+      <div class="cabecera-seccion"><span class="rotulo">Misma familia</span><h2 id="familia-titulo">Familia</h2></div>
+      <div class="rejilla" id="familia"></div>
+    </div>
+  </section>
+</main>
+<div id="sitio-pie"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/datos-semilla.js"></script>
+<script src="assets/js/datos.js"></script>
+<script src="assets/js/sitio.js"></script>
+<script>
+AADESU.sitio.listo(async () => {
+  const S = AADESU.sitio, db = AADESU.db, { esc, $, $$ } = S;
+  const id = S.param("id");
+  const p = id && await db.obtener("pilotos", id);
+  if (!p || p.estado !== "publicado") { $("#cabeza").innerHTML = `<h1>Ficha no encontrada</h1>`; return; }
+  document.title = `${p.nombre} · AADESU`;
+  const [hist, res, ev, gal, pf, fu, todos] = await Promise.all([
+    db.listar("historial_piloto", { filtro: { piloto_id: id }, orden: "orden" }), db.listar("resultados", { filtro: { piloto_id: id } }),
+    db.listar("eventos"), db.listar("galeria", { filtro: { piloto_id: id }, orden: "orden" }), db.listar("piloto_fuentes", { filtro: { piloto_id: id } }),
+    db.listar("fuentes"), p.familia ? db.listar("pilotos", { filtro: { familia: p.familia } }) : []]);
+  const E = Object.fromEntries(ev.map(e => [e.id, e])), F = Object.fromEntries(fu.map(f => [f.id, f]));
+  const n = S.partirNombre(p.nombre);
+  const retrato = p.foto_url || p.foto_accion_url;
+
+  $("#cabeza").innerHTML = `
+    <div class="retrato hud">${retrato ? `<img src="${esc(retrato)}" alt="${esc(p.nombre)}">` : `<div class="sin-foto">${S.CASCO}<span>Foto pendiente · se sube desde el panel</span></div>`}</div>
+    <div style="display:grid;gap:20px;position:relative">
+      ${p.dorsal ? `<span class="dorsal-gigante" aria-hidden="true">${esc(p.dorsal)}</span>` : ""}
+      <span class="rotulo rojo">${esc(p.rol)} · ${esc(p.departamento)}</span>
+      <h1><span class="pila">${esc(n.pila)}</span>${esc(n.apellido)}</h1>
+      ${p.apodo ? `<p class="lead">Conocido como “${esc(p.apodo)}”</p>` : ""}
+      <p class="lead">${esc(p.destacado || "")}</p>
+      <dl class="datos-clave">
+        <div><dt>Categorías</dt><dd>${esc((p.categorias || []).join(", ") || "—")}</dd></div>
+        <div><dt>Dorsal</dt><dd class="crono">${esc(p.dorsal || "—")}</dd></div>
+        <div><dt>${p.rol === "Navegante" ? "Piloto" : "Navegante"}</dt><dd>${esc(p.navegante || "—")}</dd></div>
+        <div><dt>Auto</dt><dd>${esc(p.auto || "—")}</dd></div>
+        <div><dt>Familia</dt><dd>${esc(p.familia || "—")}</dd></div>
+        <div><dt>Verificación</dt><dd style="color:${p.verificacion === "v" ? "var(--verde)" : "var(--amarillo)"}">${p.verificacion === "v" ? "Confirmado en prensa" : "Por confirmar"}</dd></div>
+      </dl>
+      <p style="color:#D6D6D2">${esc(p.biografia || "")}</p>
+    </div>`;
+
+  $("#historial").innerHTML = hist.length ? hist.map(h => `<li class="revelar"><span class="a">${esc(h.anio)}</span><div><div style="font-weight:600">${esc(h.resultado)}</div><div class="ev">${esc(h.evento)}</div></div></li>`).join("")
+    : `<li><span class="texto-gris">Sin historial cargado.</span></li>`;
+
+  // tiempos: resultados del piloto agrupados por evento
+  const filas = res.filter(r => E[r.evento_id]).sort((a, b) => (E[b.evento_id].fecha_inicio || "").localeCompare(E[a.evento_id].fecha_inicio || ""));
+  $("#tiempos").innerHTML = filas.length ? `<div class="marco-tabla"><table class="tabla-tiempos"><thead><tr><th>Pos</th><th>Competencia</th><th>Categoría</th><th class="der">Tiempo</th></tr></thead><tbody>
+    ${filas.map(r => `<tr class="p${r.posicion}"><td class="pos">${r.posicion ?? "—"}</td><td><a href="evento.html?id=${encodeURIComponent(r.evento_id)}">${esc(E[r.evento_id].nombre)}</a><span class="nav-n">${esc(E[r.evento_id].fecha_texto || "")}</span></td>
+      <td><span class="chip">${esc(r.categoria)}</span></td><td class="t">${r.tiempo ? S.fmtTiempo(S.aCentesimas(r.tiempo)) : `<span class="sin-dato">SIN TIEMPO</span>`}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="texto-gris">Todavía no hay tiempos cargados para esta ficha.</p>`;
+
+  const fotos = [...gal]; if (p.foto_accion_url && !gal.some(g => g.url === p.foto_accion_url)) fotos.unshift({ url: p.foto_accion_url, titulo: p.nombre + " en carrera" });
+  if (fotos.length) { const abrir = S.visor(fotos);
+    $("#galeria").innerHTML = fotos.map((g, i) => `<figure data-i="${i}"><img src="${esc(g.url)}" alt="${esc(g.titulo || "")}" loading="lazy"><figcaption><b>${esc(g.titulo || "")}</b>${esc(g.credito || "")}</figcaption></figure>`).join("");
+    $("#galeria").addEventListener("click", e => { const f = e.target.closest("figure"); if (f) abrir(+f.dataset.i); });
+  } else $("#galeria").outerHTML = `<p class="texto-gris">Sin fotos todavía. El personal puede subirlas desde el panel.</p>`;
+
+  $("#fuentes").innerHTML = pf.map(x => F[x.fuente_id]).filter(Boolean).map(f => `<li>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener" style="color:var(--blanco)">${esc(f.titulo)}</a>` : esc(f.titulo)}</li>`).join("") || `<li class="texto-gris">Sin fuentes registradas.</li>`;
+
+  $$(".pestanas .pestana").forEach(b => b.addEventListener("click", () => {
+    $$(".pestanas .pestana").forEach(x => x.setAttribute("aria-selected", x === b));
+    $$("[data-panel]").forEach(pn => pn.hidden = pn.dataset.panel !== b.dataset.t);
+  }));
+
+  const fam = todos.filter(x => x.id !== p.id);
+  if (fam.length) { $("#sec-familia").hidden = false; $("#familia-titulo").textContent = "Familia " + p.familia; $("#familia").innerHTML = fam.map(S.tarjetaPiloto).join(""); }
+});
+</script>
+</body>
+</html>

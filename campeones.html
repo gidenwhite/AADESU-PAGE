@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campeones · AADESU</title>
+<meta name="description" content="Campeones nacionales de rally y circuito, y récords del Circuito Oscar Crespo.">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="assets/img/logos/aadesu-escudo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,600;1,800;1,900&family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="assets/css/aadesu.css">
+</head>
+<body data-pagina="campeones">
+<div id="sitio-cabecera"></div>
+<main id="contenido">
+  <section class="heroe compacto">
+    <div class="fondo"><img src="assets/img/fotos/gala-campeones-2024.jpg" alt="Pilotos y navegantes con sus trofeos en la Gala de Campeones FEBAD 2024"></div>
+    <div class="envoltura contenido">
+      <span class="rotulo rojo">FEBAD · Codasur</span>
+      <h1><span class="linea">Campeones</span><span class="linea contorno">nacionales</span></h1>
+      <p class="lead">Títulos de temporada en rally y circuito. Donde las fuentes no coinciden, la ficha del piloto lo indica.</p>
+    </div>
+  </section>
+  <section class="seccion">
+    <div class="envoltura">
+      <div class="filtros">
+        <div class="campo"><label for="f-mod">Modalidad</label><select id="f-mod"><option value="">Todas</option></select></div>
+      </div>
+      <div id="anios" style="display:grid;gap:56px"></div>
+    </div>
+  </section>
+</main>
+<div id="sitio-pie"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/datos-semilla.js"></script>
+<script src="assets/js/datos.js"></script>
+<script src="assets/js/sitio.js"></script>
+<script>
+AADESU.sitio.listo(async () => {
+  const S = AADESU.sitio, { esc, $ } = S;
+  const [camp, pil] = await Promise.all([AADESU.db.listar("campeones", { orden: "anio desc" }), AADESU.db.listar("pilotos")]);
+  const P = Object.fromEntries(pil.map(p => [p.id, p]));
+  $("#f-mod").innerHTML += [...new Set(camp.map(c => c.modalidad))].map(m => `<option>${esc(m)}</option>`).join("");
+  const pintar = () => {
+    const m = $("#f-mod").value; const l = camp.filter(c => !m || c.modalidad === m);
+    const anios = [...new Set(l.map(c => c.anio))].sort((a, b) => b - a);
+    $("#anios").innerHTML = anios.map(a => `<div class="revelar"><div class="cabecera-seccion" style="margin-bottom:20px"><span class="rotulo">Temporada</span><h2>${a}</h2></div>
+      <div class="rejilla">${l.filter(c => c.anio === a).map(c => { const p = P[c.piloto_id]; if (!p) return "";
+        const n = S.partirNombre(p.nombre);
+        return `<a class="piloto hud" href="piloto.html?id=${encodeURIComponent(p.id)}" style="--c:var(--amarillo)"><span class="franja"></span>
+          <div class="foto">${S.fotoPiloto(p)}<span class="dorsal" style="font-size:44px;-webkit-text-stroke-color:rgba(255,209,0,.7)">${esc(c.clase && c.clase !== "—" ? c.clase : "")}</span></div>
+          <div class="cuerpo"><span class="rotulo" style="color:var(--amarillo)">Campeón ${esc(c.modalidad)}${c.clase && c.clase !== "—" ? " · " + esc(c.clase) : ""}</span>
+          <div class="nombre"><span class="pila">${esc(n.pila)}</span><span class="apellido">${esc(n.apellido)}</span></div>
+          <div class="meta"><span class="chip">${esc(p.departamento)}</span></div></div></a>`; }).join("")}</div></div>`).join("");
+    S.revelar();
+  };
+  $("#f-mod").addEventListener("input", pintar); pintar();
+});
+</script>
+</body>
+</html>

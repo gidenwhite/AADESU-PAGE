@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noticias · AADESU</title>
+<meta name="description" content="AADESU Informa: noticias y comunicados del automovilismo chuquisaqueño.">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="assets/img/logos/aadesu-escudo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,600;1,800;1,900&family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="assets/css/aadesu.css">
+</head>
+<body data-pagina="noticias">
+<div id="sitio-cabecera"></div>
+<main id="contenido">
+  <section class="seccion" style="padding-top:48px">
+    <div class="envoltura" id="vista">
+      <div class="cabecera-seccion"><span class="rotulo">AADESU Informa</span><h1 style="font-size:clamp(52px,8vw,110px)">Noticias</h1></div>
+      <div class="rejilla" id="lista"></div>
+    </div>
+  </section>
+</main>
+<div id="sitio-pie"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/datos-semilla.js"></script>
+<script src="assets/js/datos.js"></script>
+<script src="assets/js/sitio.js"></script>
+<script>
+AADESU.sitio.listo(async () => {
+  const S = AADESU.sitio, { esc, $ } = S;
+  const lista = await AADESU.db.listar("noticias", { orden: "fecha desc" });
+  const id = S.param("id"); const n = id && lista.find(x => x.id === id);
+  if (n) {
+    document.title = `${n.titulo} · AADESU`;
+    $("#vista").innerHTML = `<a class="rotulo" href="noticias.html" style="text-decoration:none">← Todas las noticias</a>
+      <article class="articulo" style="margin-top:24px"><span class="rotulo rojo">${esc(S.fechaLarga(n.fecha))}</span><h1 style="font-size:clamp(40px,6vw,80px)">${esc(n.titulo)}</h1>
+      <p class="lead">${esc(n.resumen || "")}</p>
+      ${n.imagen_url ? `<img src="${esc(n.imagen_url)}" alt="" style="border:1px solid var(--linea)">` : ""}
+      <div class="cuerpo-texto">${(n.cuerpo || "").split(/\n{2,}/).map(p => `<p>${esc(p)}</p>`).join("")}</div>
+      ${n.fuente_url ? `<p><a class="btn chico contorno" href="${esc(n.fuente_url)}" target="_blank" rel="noopener">Leer la fuente</a></p>` : ""}</article>
+      <div class="cabecera-seccion" style="margin-top:72px"><span class="rotulo">Más noticias</span></div>
+      <div class="rejilla">${lista.filter(x => x.id !== id).slice(0, 3).map(S.tarjetaNoticia).join("")}</div>`;
+  } else {
+    $("#lista").innerHTML = lista.map(S.tarjetaNoticia).join("") || `<p class="texto-gris">Todavía no hay noticias publicadas.</p>`;
+  }
+});
+</script>
+</body>
+</html>

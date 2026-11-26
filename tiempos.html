@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiempos · AADESU</title>
+<meta name="description" content="Cronometraje AADESU: tiempos por competencia y categoría, diferencias al líder y pantalla en vivo.">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="assets/img/logos/aadesu-escudo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,600;1,800;1,900&family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="assets/css/aadesu.css">
+<style>
+  .tablero { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding-block: 40px 28px; border-bottom: 2px solid var(--rojo); }
+  .tablero .mejor { text-align: right; }
+  .tablero .mejor .crono { font-size: clamp(44px, 7vw, 92px); line-height: 1; color: var(--amarillo); text-shadow: 0 0 24px rgba(255,209,0,.25); }
+  @media (max-width: 700px) { .tablero { grid-template-columns: 1fr; } .tablero .mejor { text-align: left; } }
+  .vivo { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-tecno); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; padding: 4px 10px; border: 1px solid var(--linea); }
+  .vivo.on { border-color: var(--rojo); color: #fff; } .vivo.on::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rojo); animation: latido 1s infinite; }
+  .simulador { border: 1px dashed var(--amarillo); padding: clamp(16px, 3vw, 28px); background: rgba(255,209,0,.03); }
+  .reloj { font-family: var(--f-crono); font-size: clamp(32px, 5vw, 56px); color: var(--amarillo); }
+  .estado { font-family: var(--f-tecno); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 3px 8px; border: 1px solid var(--linea); }
+  .estado.run { color: var(--amarillo); border-color: var(--amarillo); } .estado.fin { color: var(--verde); border-color: var(--verde); }
+  tr.nuevo { animation: destello 1.2s ease-out; } @keyframes destello { from { background: rgba(227,11,23,.45); } }
+</style>
+</head>
+<body data-pagina="tiempos">
+<div id="sitio-cabecera"></div>
+<main id="contenido">
+  <div class="envoltura">
+    <div class="tablero">
+      <div style="display:grid;gap:12px;min-width:0">
+        <span class="rotulo rojo" id="ev-rotulo">Cronometraje AADESU</span>
+        <h1 id="ev-titulo" style="font-size:clamp(40px,6vw,84px)">Tiempos</h1>
+        <p class="texto-gris" id="ev-meta"></p>
+        <span class="vivo" id="vivo">Resultados publicados</span>
+      </div>
+      <div class="mejor"><div class="crono" id="mejor">--'--"--</div><div class="rotulo" id="mejor-quien">Mejor tiempo</div></div>
+    </div>
+  </div>
+
+  <section class="seccion" style="padding-top:28px">
+    <div class="envoltura">
+      <div class="filtros"><div class="campo"><label for="sel-ev">Competencia</label><select id="sel-ev"></select></div></div>
+      <div class="pestanas" id="cats" role="tablist" aria-label="Categoría"></div>
+      <div id="tabla"></div>
+      <p class="texto-gris" id="nota" style="margin-top:12px;font-size:14px"></p>
+    </div>
+  </section>
+
+  <section class="seccion carbono">
+    <div class="envoltura">
+      <div class="simulador">
+        <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
+          <div><span class="rotulo" style="color:var(--amarillo)">Demostración · datos ficticios</span><h2 style="font-size:clamp(30px,4vw,48px)">Pantalla en vivo</h2></div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="reloj" id="reloj">0'00"00</span>
+            <button class="btn" id="sim-largar" type="button">Largar tramo</button><button class="btn contorno" id="sim-reiniciar" type="button">Reiniciar</button></div>
+        </div>
+        <p class="texto-gris" style="margin:12px 0 18px;max-width:70ch">Así se verá el cronometraje el día de la carrera: largadas cada 30 segundos, llegadas y diferencias que se recalculan solas. Los autos y tiempos de esta pantalla son inventados. Cuando el cronometrista cargue tiempos reales en el panel, la tabla de arriba se actualiza en vivo.</p>
+        <div class="marco-tabla"><table class="tabla-tiempos"><thead><tr><th>Pos</th><th>Auto</th><th>Estado</th><th class="der">Tiempo</th><th class="der">Dif. 1º</th><th>Brecha</th></tr></thead><tbody id="sim"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="sitio-pie"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/datos-semilla.js"></script>
+<script src="assets/js/datos.js"></script>
+<script src="assets/js/sitio.js"></script>
+<script src="assets/js/paginas/tiempos.js"></script>
+</body>
+</html>

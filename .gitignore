@@ -1,0 +1,8 @@
+# descargas originales (las versiones optimizadas están en assets/img)
+_descargas/
+node_modules/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/

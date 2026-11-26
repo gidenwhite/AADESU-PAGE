@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pilotos · AADESU</title>
+<meta name="description" content="Pilotos y navegantes del automovilismo chuquisaqueño y boliviano: fichas con foto, dorsal, categoría e historial 2021-2026.">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="assets/img/logos/aadesu-escudo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,600;1,800;1,900&family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="assets/css/aadesu.css">
+</head>
+<body data-pagina="pilotos">
+<div id="sitio-cabecera"></div>
+<main id="contenido">
+  <section class="heroe-split">
+    <span class="gigante" aria-hidden="true">#501</span>
+    <div class="envoltura" style="grid-template-columns:1fr">
+      <div class="texto">
+        <span class="rotulo rojo">Parrilla 2021 — 2026</span>
+        <h1><span class="linea">Pilotos y</span><span class="linea contorno">navegantes</span></h1>
+        <p class="lead">Quién es cada uno, de dónde viene y en qué carreras estuvo en los últimos cinco años. Las fichas sin foto quedan listas para que el personal la suba desde el panel.</p>
+      </div>
+    </div>
+  </section>
+  <section class="seccion" style="padding-top:40px">
+    <div class="envoltura">
+      <div class="filtros">
+        <div class="campo"><label for="q">Buscar</label><input type="search" id="q" placeholder="Nombre, apodo, familia o dorsal"></div>
+        <div class="campo"><label for="f-dep">Departamento</label><select id="f-dep"></select></div>
+        <div class="campo"><label for="f-cat">Categoría</label><select id="f-cat"></select></div>
+        <div class="campo"><label for="f-rol">Rol</label><select id="f-rol"></select></div>
+        <div class="campo"><label for="f-fam">Familia</label><select id="f-fam"></select></div>
+        <span class="contador" id="contador"></span>
+      </div>
+      <div class="rejilla" id="lista"></div>
+    </div>
+  </section>
+</main>
+<div id="sitio-pie"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/datos-semilla.js"></script>
+<script src="assets/js/datos.js"></script>
+<script src="assets/js/sitio.js"></script>
+<script>
+AADESU.sitio.listo(async () => {
+  const S = AADESU.sitio, { esc, $ } = S;
+  const pil = await AADESU.db.listar("pilotos", { orden: "nombre" });
+  const uniq = a => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, "es"));
+  const opt = (a, t) => `<option value="">${t}</option>` + a.map(x => `<option>${esc(x)}</option>`).join("");
+  $("#f-dep").innerHTML = opt(uniq(pil.map(p => p.departamento)), "Todos");
+  $("#f-cat").innerHTML = opt(uniq(pil.flatMap(p => p.categorias || [])), "Todas");
+  $("#f-rol").innerHTML = opt(uniq(pil.map(p => p.rol)), "Todos");
+  $("#f-fam").innerHTML = opt(uniq(pil.map(p => p.familia)), "Todas");
+  const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  // con foto primero, después orden alfabético
+  const peso = p => (p.foto_url ? 0 : p.foto_accion_url ? 1 : 2);
+  const params = new URLSearchParams(location.search); ["dep", "cat", "rol", "fam"].forEach(k => { if (params.get(k)) $("#f-" + k).value = params.get(k); });
+  const pintar = () => {
+    const q = norm($("#q").value), d = $("#f-dep").value, c = $("#f-cat").value, r = $("#f-rol").value, f = $("#f-fam").value;
+    const l = pil.filter(p => (!q || norm([p.nombre, p.apodo, p.familia, p.dorsal].join(" ")).includes(q)) && (!d || p.departamento === d)
+      && (!c || (p.categorias || []).includes(c)) && (!r || p.rol === r) && (!f || p.familia === f)).sort((a, b) => peso(a) - peso(b) || a.nombre.localeCompare(b.nombre, "es"));
+    $("#contador").textContent = `${l.length} de ${pil.length} fichas`;
+    $("#lista").innerHTML = l.map(S.tarjetaPiloto).join("") || `<p class="texto-gris">Ninguna ficha coincide con esos filtros.</p>`;
+  };
+  ["#q", "#f-dep", "#f-cat", "#f-rol", "#f-fam"].forEach(s => $(s).addEventListener("input", pintar));
+  pintar();
+});
+</script>
+</body>
+</html>

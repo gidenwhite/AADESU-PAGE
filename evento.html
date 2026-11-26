@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Competencia · AADESU</title>
+<meta name="description" content="Ficha de la competencia: fecha, lugar, inscritos, tiempos por categoría y galería.">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="assets/img/logos/aadesu-escudo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,600;1,800;1,900&family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="assets/css/aadesu.css">
+</head>
+<body data-pagina="calendario">
+<div id="sitio-cabecera"></div>
+<main id="contenido">
+  <section class="seccion" style="padding-top:48px">
+    <div class="envoltura">
+      <a class="rotulo" href="calendario.html" style="text-decoration:none">← Calendario</a>
+      <div class="dos-col" style="margin-top:24px;align-items:start" id="cabeza">
+        <div><h1 id="titulo" style="font-size:clamp(44px,6vw,88px)">Cargando…</h1></div>
+      </div>
+    </div>
+  </section>
+  <section class="seccion carbono" id="sec-inscritos" hidden>
+    <div class="envoltura">
+      <div class="cabecera-seccion"><span class="rotulo">Parrilla</span><h2>Inscritos confirmados</h2></div>
+      <div class="marco-tabla"><table class="tabla-tiempos"><thead><tr><th>Dorsal</th><th>Piloto</th><th>Navegante</th><th>Categoría</th><th>Origen</th></tr></thead><tbody id="inscritos"></tbody></table></div>
+      <p class="texto-gris" style="margin-top:12px;font-size:14px">Lista parcial tomada de los afiches oficiales. La administración la completa desde el panel.</p>
+    </div>
+  </section>
+  <section class="seccion" id="sec-tiempos" hidden>
+    <div class="envoltura">
+      <div class="cabecera-seccion fila"><div style="display:grid;gap:14px"><span class="rotulo">Cronometraje</span><h2>Tiempos</h2></div><a class="btn chico contorno" id="link-tiempos" href="tiempos.html">Pantalla de tiempos</a></div>
+      <div class="pestanas" id="cats" role="tablist" aria-label="Categoría"></div>
+      <div id="tabla"></div>
+    </div>
+  </section>
+  <section class="seccion carbono" id="sec-galeria" hidden>
+    <div class="envoltura">
+      <div class="cabecera-seccion"><span class="rotulo">Galería</span><h2>Imágenes</h2></div>
+      <div class="mosaico" id="galeria"></div>
+    </div>
+  </section>
+</main>
+<div id="sitio-pie"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/datos-semilla.js"></script>
+<script src="assets/js/datos.js"></script>
+<script src="assets/js/sitio.js"></script>
+<script>
+AADESU.sitio.listo(async () => {
+  const S = AADESU.sitio, db = AADESU.db, { esc, $ } = S;
+  const id = S.param("id");
+  const e = id && await db.obtener("eventos", id);
+  if (!e || e.estado !== "publicado") { $("#titulo").textContent = "Competencia no encontrada"; return; }
+  document.title = `${e.nombre} · AADESU`;
+  const [res, ins, pil, gal] = await Promise.all([db.listar("resultados", { filtro: { evento_id: id }, orden: "posicion" }),
+    db.listar("inscripciones", { filtro: { evento_id: id } }), db.listar("pilotos"), db.listar("galeria", { filtro: { evento_id: id }, orden: "orden" })]);
+  const P = Object.fromEntries(pil.map(p => [p.id, p]));
+  const st = { proximo: "Próxima", en_curso: "En curso", finalizado: "Finalizada" }[e.situacion];
+  $("#cabeza").innerHTML = `<div style="display:grid;gap:18px">
+      <span class="rotulo rojo">${esc(e.tipo || "")} · ${esc(e.edicion || "")}</span>
+      <h1 style="font-size:clamp(44px,6vw,88px)">${esc(e.nombre)}</h1>
+      <dl class="datos-clave"><div><dt>Fecha</dt><dd>${esc(e.fecha_texto || S.fechaLarga(e.fecha_inicio))}</dd></div><div><dt>Lugar</dt><dd>${esc(e.lugar || "—")}</dd></div>
+        <div><dt>Organiza</dt><dd>${esc(e.organizador || "—")}</dd></div><div><dt>Situación</dt><dd>${st}</dd></div></dl>
+      ${e.nota ? `<p class="lead">${esc(e.nota)}</p>` : ""}
+      ${e.situacion !== "finalizado" ? `<div><span class="rotulo">Faltan</span><div class="cuenta" id="cuenta" style="margin-top:8px"></div></div>` : ""}
+    </div>
+    <div>${e.afiche_url ? `<img src="${esc(e.afiche_url)}" alt="Afiche de ${esc(e.nombre)}" style="border:1px solid var(--linea)">` : `<div style="aspect-ratio:4/3">${`<div class="sin-imagen"><span class="tipo">${esc(e.tipo || "")}</span>Afiche pendiente</div>`}</div>`}</div>`;
+  if (e.situacion !== "finalizado") S.cuentaRegresiva($("#cuenta"), e.fecha_inicio + "T08:00:00-04:00");
+
+  if (ins.length) {
+    $("#sec-inscritos").hidden = false;
+    $("#inscritos").innerHTML = ins.map(i => { const p = P[i.piloto_id] || { nombre: i.piloto_id };
+      return `<tr><td class="pos">${esc(i.dorsal || "—")}</td><td><a href="piloto.html?id=${encodeURIComponent(i.piloto_id)}">${esc(p.nombre)}</a></td><td>${esc(i.navegante || "—")}</td><td><span class="chip">${esc(i.categoria || "")}</span></td><td class="texto-gris">${esc(p.departamento || "")}</td></tr>`; }).join("");
+  }
+  if (res.length) {
+    $("#sec-tiempos").hidden = false; $("#link-tiempos").href = "tiempos.html?evento=" + encodeURIComponent(id);
+    const cats = [...new Set(res.map(r => r.categoria))];
+    const ver = c => { document.querySelectorAll("#cats .pestana").forEach(b => b.setAttribute("aria-selected", b.dataset.c === c));
+      $("#tabla").innerHTML = S.tablaTiempos(res.filter(r => r.categoria === c).sort((a, b) => a.posicion - b.posicion), P); };
+    $("#cats").innerHTML = cats.map(c => `<button class="pestana" role="tab" type="button" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+    $("#cats").addEventListener("click", ev => { const b = ev.target.closest(".pestana"); if (b) ver(b.dataset.c); });
+    ver(cats[0]);
+  }
+  if (gal.length) {
+    $("#sec-galeria").hidden = false;
+    const abrir = S.visor(gal);
+    $("#galeria").innerHTML = gal.map((g, i) => `<figure data-i="${i}"><img src="${esc(g.url)}" alt="${esc(g.titulo || "")}" loading="lazy"><figcaption><b>${esc(g.titulo || "")}</b>${esc(g.credito || "")}</figcaption></figure>`).join("");
+    $("#galeria").addEventListener("click", ev => { const f = ev.target.closest("figure"); if (f) abrir(+f.dataset.i); });
+  }
+});
+</script>
+</body>
+</html>

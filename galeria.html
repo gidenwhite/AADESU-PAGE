@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galería · AADESU</title>
+<meta name="description" content="Fotos y afiches de las competencias de AADESU, de sus pilotos y de Sucre.">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="assets/img/logos/aadesu-escudo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,600;1,800;1,900&family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="assets/css/aadesu.css">
+</head>
+<body data-pagina="galeria">
+<div id="sitio-cabecera"></div>
+<main id="contenido">
+  <section class="heroe-split">
+    <span class="gigante" aria-hidden="true">FOTO</span>
+    <div class="envoltura" style="grid-template-columns:1fr">
+      <div class="texto"><span class="rotulo rojo">Afiches · Pista · Ciudad</span>
+        <h1><span class="linea">Galería</span><span class="linea contorno">en pista</span></h1>
+        <p class="lead">Afiches oficiales, autos en carrera y la ciudad que hace de escenario. Cada foto indica su autor y licencia.</p></div>
+    </div>
+  </section>
+  <section class="seccion" style="padding-top:40px">
+    <div class="envoltura">
+      <div class="pestanas" id="filtros" role="group" aria-label="Filtrar fotos">
+        <button class="pestana" type="button" aria-pressed="true" data-f="">Todo</button>
+        <button class="pestana" type="button" aria-pressed="false" data-f="afiches">Afiches</button>
+        <button class="pestana" type="button" aria-pressed="false" data-f="pista">En pista</button>
+        <button class="pestana" type="button" aria-pressed="false" data-f="sucre">Sucre</button>
+        <button class="pestana" type="button" aria-pressed="false" data-f="historia">Historia</button>
+      </div>
+      <div class="mosaico" id="mosaico"></div>
+    </div>
+  </section>
+</main>
+<div id="sitio-pie"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/datos-semilla.js"></script>
+<script src="assets/js/datos.js"></script>
+<script src="assets/js/sitio.js"></script>
+<script>
+AADESU.sitio.listo(async () => {
+  const S = AADESU.sitio, { esc, $ } = S;
+  const gal = await AADESU.db.listar("galeria", { orden: "orden" });
+  const tipo = g => /afiches\//.test(g.url) ? "afiches" : /sucre-/.test(g.url) ? "sucre" : /epoca|recreacion|jaguar|gala/.test(g.url) ? "historia" : "pista";
+  let f = "";
+  const pintar = () => {
+    const l = gal.filter(g => !f || tipo(g) === f || (f === "pista" && /accion|bulacia|dakar/.test(g.url)));
+    const abrir = S.visor(l);
+    $("#mosaico").innerHTML = l.map((g, i) => `<figure data-i="${i}"><img src="${esc(g.url)}" alt="${esc(g.titulo || "")}" loading="lazy"><figcaption><b>${esc(g.titulo || "")}</b>${esc(g.credito || "")}</figcaption></figure>`).join("");
+    $("#mosaico").onclick = e => { const x = e.target.closest("figure"); if (x) abrir(+x.dataset.i); };
+  };
+  $("#filtros").addEventListener("click", e => { const b = e.target.closest(".pestana"); if (!b) return; f = b.dataset.f;
+    document.querySelectorAll("#filtros .pestana").forEach(x => x.setAttribute("aria-pressed", x === b)); pintar(); });
+  pintar();
+});
+</script>
+</body>
+</html>

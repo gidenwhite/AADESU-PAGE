@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario · AADESU</title>
+<meta name="description" content="Calendario de competencias de AADESU y del automovilismo boliviano: circuitos, rallys, fechas nacionales y Codasur.">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="assets/img/logos/aadesu-escudo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,600;1,800;1,900&family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="assets/css/aadesu.css">
+</head>
+<body data-pagina="calendario">
+<div id="sitio-cabecera"></div>
+<main id="contenido">
+  <section class="heroe compacto" id="heroe">
+    <div class="fondo"><img src="assets/img/afiches/mosoj-llajta-2026-banner.jpg" alt="Banner de la Mosoj Llajta 2026"></div>
+    <div class="envoltura contenido">
+      <span class="rotulo rojo">Temporadas 2021 — 2026</span>
+      <h1><span class="linea">Calendario</span><span class="linea contorno">de carreras</span></h1>
+      <p class="lead">Competencias departamentales de AADESU, fechas nacionales de la FEBAD y la presencia boliviana en el Codasur y el Mundial.</p>
+    </div>
+  </section>
+  <section class="seccion">
+    <div class="envoltura">
+      <div class="filtros">
+        <div class="campo"><label for="f-anio">Temporada</label><select id="f-anio"></select></div>
+        <div class="campo"><label for="f-org">Organiza</label><select id="f-org"><option value="">Todos</option><option value="AADESU">AADESU</option><option value="FEBAD">FEBAD (nacional)</option><option value="FIA">FIA (Codasur / WRC)</option></select></div>
+        <div class="campo"><label for="f-sit">Situación</label><select id="f-sit"><option value="">Todas</option><option value="proximo">Próximas</option><option value="en_curso">En curso</option><option value="finalizado">Finalizadas</option></select></div>
+        <span class="contador" id="contador"></span>
+      </div>
+      <div class="rejilla" id="lista"></div>
+    </div>
+  </section>
+</main>
+<div id="sitio-pie"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/datos-semilla.js"></script>
+<script src="assets/js/datos.js"></script>
+<script src="assets/js/sitio.js"></script>
+<script>
+AADESU.sitio.listo(async () => {
+  const S = AADESU.sitio, { $ } = S;
+  const ev = await AADESU.db.listar("eventos", { orden: "fecha_inicio desc" });
+  const anios = [...new Set(ev.map(e => (e.fecha_inicio || "").slice(0, 4)).filter(Boolean))].sort().reverse();
+  $("#f-anio").innerHTML = `<option value="">Todas</option>` + anios.map(a => `<option>${a}</option>`).join("");
+  const pintar = () => {
+    const a = $("#f-anio").value, o = $("#f-org").value, s = $("#f-sit").value;
+    const l = ev.filter(e => (!a || (e.fecha_inicio || "").startsWith(a)) && (!o || (e.organizador || "").includes(o)) && (!s || e.situacion === s));
+    // próximas primero (la más cercana arriba), después las disputadas (la más reciente arriba)
+    l.sort((x, y) => (x.situacion === "finalizado") - (y.situacion === "finalizado") || (x.situacion === "finalizado" ? y.fecha_inicio.localeCompare(x.fecha_inicio) : x.fecha_inicio.localeCompare(y.fecha_inicio)));
+    $("#contador").textContent = `${l.length} competencias`;
+    $("#lista").innerHTML = l.map(S.tarjetaEvento).join("") || `<p class="texto-gris">No hay competencias con esos filtros.</p>`;
+  };
+  ["#f-anio", "#f-org", "#f-sit"].forEach(s => $(s).addEventListener("input", pintar));
+  pintar();
+});
+</script>
+</body>
+</html>
